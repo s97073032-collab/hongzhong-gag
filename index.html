@@ -6,8 +6,8 @@
   <meta name="format-detection" content="telephone=no, email=no, address=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0b3a2a">
-  <meta name="description" content="恶搞红中麻将演示桌：打开就能把把四个红中。仅供娱乐，不涉及真钱。">
-  <title>把把四红中 · 恶搞演示桌</title>
+  <meta name="description" content="恶搞红中麻将程序演示：自己编一句秘密，连续输入三次才能打开。打开后把把四个红中。仅供娱乐，不涉及真钱。">
+  <title>红中演示程序 · 恶搞网页版</title>
   <style>
     :root {
       --felt: #0d4634;
@@ -19,7 +19,6 @@
       --ink: #1d1712;
       --ink-soft: #4a3d32;
       --zhong: #c4122f;
-      --zhong-deep: #8d0c22;
       --gold: #e2b340;
       --paper: #f7f0e2;
       --muted: #d5c7ae;
@@ -44,7 +43,6 @@
       touch-action: manipulation;
       overflow: hidden;
     }
-
     button {
       font: inherit;
       color: inherit;
@@ -53,20 +51,16 @@
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
-    button:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 3px;
-    }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
     .app {
       min-height: 100%;
       min-height: 100dvh;
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto;
       padding: calc(10px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
-      gap: 10px;
+      gap: 8px;
     }
-
     .top {
       display: flex;
       align-items: flex-end;
@@ -75,10 +69,9 @@
     }
     .brand h1 {
       font-family: var(--serif);
-      font-size: 28px;
+      font-size: 26px;
       line-height: 1.05;
       letter-spacing: 0.04em;
-      font-weight: 700;
     }
     .brand p {
       margin-top: 4px;
@@ -86,29 +79,48 @@
       font-size: 13px;
       line-height: 1.4;
     }
-    .scorebox {
+    .rec {
       text-align: right;
-      min-width: 92px;
+      min-width: 88px;
     }
-    .scorebox b {
-      display: block;
-      font-size: 22px;
-      line-height: 1;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
+    .rec b {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffd0d6;
+      font-size: 13px;
+      letter-spacing: 0.08em;
     }
-    .scorebox span {
+    .rec b::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff4d62;
+      box-shadow: 0 0 0 4px rgba(255, 77, 98, 0.18);
+    }
+    .rec span {
       display: block;
       margin-top: 4px;
+      color: var(--gold);
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log {
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(8, 20, 16, 0.55);
+      color: #efe4cc;
       font-size: 12px;
-      color: var(--muted);
+      line-height: 1.45;
     }
 
     .table {
       position: relative;
       border-radius: 28px;
-      background:
-        radial-gradient(circle at 50% 42%, #146246 0%, var(--felt) 46%, #0a3326 100%);
+      background: radial-gradient(circle at 50% 42%, #146246 0%, var(--felt) 46%, #0a3326 100%);
       box-shadow:
         inset 0 0 0 10px var(--rail),
         inset 0 0 0 14px var(--rail-dark),
@@ -124,7 +136,6 @@
       border-radius: 18px;
       pointer-events: none;
     }
-
     .seat {
       position: absolute;
       display: flex;
@@ -141,7 +152,6 @@
       align-items: center;
       gap: 6px;
       font-size: 12px;
-      color: var(--paper);
     }
     .avatar {
       width: 28px;
@@ -154,28 +164,21 @@
       font-size: 12px;
       box-shadow: 0 0 0 2px rgba(226, 179, 64, 0.35);
     }
-    .backs {
-      display: flex;
-      gap: 2px;
-    }
-    .seat.left .backs,
-    .seat.right .backs { flex-direction: column; }
+    .backs { display: flex; gap: 2px; }
+    .seat.left .backs, .seat.right .backs { flex-direction: column; }
     .back {
       width: 12px;
       height: 18px;
       border-radius: 2px;
-      background:
-        linear-gradient(180deg, #1f6b4d, #0f3d2c);
+      background: linear-gradient(180deg, #1f6b4d, #0f3d2c);
       box-shadow: inset 0 0 0 1px rgba(226, 179, 64, 0.35);
     }
-    .seat.left .back,
-    .seat.right .back { width: 18px; height: 12px; }
+    .seat.left .back, .seat.right .back { width: 18px; height: 12px; }
     .bubble {
       max-width: 92px;
       padding: 6px 8px;
       border-radius: 10px;
       background: rgba(8, 20, 16, 0.78);
-      color: var(--paper);
       font-size: 12px;
       line-height: 1.35;
       text-align: center;
@@ -200,18 +203,6 @@
       gap: 8px;
       z-index: 1;
     }
-    .wall {
-      display: flex;
-      gap: 3px;
-      min-height: 16px;
-    }
-    .wall i {
-      width: 10px;
-      height: 16px;
-      border-radius: 2px;
-      background: #145c42;
-      box-shadow: inset 0 0 0 1px rgba(226, 179, 64, 0.28);
-    }
     .status {
       font-family: var(--serif);
       font-size: 22px;
@@ -231,7 +222,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .hand-wrap {
       position: absolute;
       left: 12px;
@@ -248,11 +238,7 @@
       color: var(--muted);
     }
     .hand-label strong { color: var(--paper); font-weight: 600; }
-    .zhong-row, .rest-row {
-      display: flex;
-      justify-content: center;
-      gap: 5px;
-    }
+    .zhong-row, .rest-row { display: flex; justify-content: center; gap: 5px; }
     .zhong-row { margin-bottom: 6px; min-height: 62px; }
     .rest-row {
       display: grid;
@@ -261,38 +247,28 @@
       gap: 5px;
       min-height: 101px;
     }
-
     .tile {
       width: 34px;
       height: 48px;
       border-radius: 5px;
       background: linear-gradient(180deg, #fffaf0 0%, var(--ivory) 70%, #ead9b8 100%);
       color: var(--ink);
-      box-shadow:
-        0 2px 0 var(--ivory-side),
-        0 6px 10px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 2px 0 var(--ivory-side), 0 6px 10px rgba(0, 0, 0, 0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
       transform: translateY(10px);
       opacity: 0;
     }
-    .tile.in {
-      animation: drop 280ms ease forwards;
-    }
+    .tile.in { animation: drop 280ms ease forwards; }
     .tile .n {
       font-family: var(--serif);
       font-size: 16px;
       line-height: 1;
       font-weight: 700;
     }
-    .tile .s {
-      margin-top: 2px;
-      font-size: 10px;
-      color: var(--ink-soft);
-    }
+    .tile .s { margin-top: 2px; font-size: 10px; color: var(--ink-soft); }
     .tile.wan .n { color: #9d1d1d; }
     .tile.tong .n { color: #1d4f9d; }
     .tile.tiao .n { color: #1d6b3a; }
@@ -300,30 +276,15 @@
       width: 42px;
       height: 60px;
       background: linear-gradient(180deg, #fff7ea 0%, #f6e4c4 100%);
-      box-shadow:
-        0 0 0 2px var(--zhong),
-        0 2px 0 #c9a56a,
-        0 8px 14px rgba(196, 18, 47, 0.28);
+      box-shadow: 0 0 0 2px var(--zhong), 0 2px 0 #c9a56a, 0 8px 14px rgba(196, 18, 47, 0.28);
     }
-    .tile.zhong .n {
-      color: var(--zhong);
-      font-size: 28px;
-    }
+    .tile.zhong .n { color: var(--zhong); font-size: 28px; }
     .tile.bird { width: 30px; height: 42px; }
     .tile.bird .n { font-size: 14px; }
     .tile.hit { box-shadow: 0 0 0 2px var(--gold), 0 2px 0 var(--ivory-side); }
 
-    .dock {
-      display: grid;
-      grid-template-columns: 88px 1fr;
-      gap: 8px;
-    }
-    .btn {
-      min-height: 48px;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 650;
-    }
+    .dock { display: grid; grid-template-columns: 88px 1fr; gap: 8px; }
+    .btn { min-height: 48px; border-radius: 14px; font-size: 16px; font-weight: 650; }
     .btn.ghost {
       background: rgba(247, 240, 226, 0.08);
       box-shadow: inset 0 0 0 1px var(--line);
@@ -333,15 +294,30 @@
       color: #fff7f4;
       box-shadow: 0 8px 18px rgba(196, 18, 47, 0.32);
     }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
+    .btn:disabled { opacity: 0.45; cursor: default; }
 
-    .gate {
+    .banner {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -40%) scale(0.92);
+      z-index: 5;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--zhong);
+      color: #fff7f4;
+      font-family: var(--serif);
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .banner.show { animation: pop 700ms ease forwards; }
+
+    .boot, .end {
       position: fixed;
       inset: 0;
-      z-index: 30;
+      z-index: 25;
       display: grid;
       place-items: center;
       padding: calc(20px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
@@ -349,8 +325,12 @@
         radial-gradient(120% 80% at 50% -10%, #1a5a40 0%, transparent 55%),
         linear-gradient(180deg, #0a2f22 0%, var(--felt-deep) 100%);
     }
-    .gate.gone { display: none; }
-    .gate-card {
+    .end {
+      place-items: end center;
+      background: linear-gradient(180deg, transparent 42%, rgba(8, 40, 29, 0.88) 100%);
+    }
+    .boot.gone, .end.gone { display: none; }
+    .card {
       width: min(100%, 360px);
       padding: 22px 18px 18px;
       border-radius: 20px;
@@ -358,25 +338,26 @@
       color: var(--ink);
       box-shadow: var(--shadow);
     }
-    .gate-card h2 {
+    .card h2 {
       font-family: var(--serif);
-      font-size: 26px;
+      font-size: 28px;
       line-height: 1.15;
       margin-bottom: 8px;
     }
-    .gate-card p {
+    .card p, .card li {
       color: #3b3128;
       font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 14px;
+      line-height: 1.65;
     }
-    .gate-card label {
+    .card ul { padding-left: 18px; margin: 10px 0 14px; }
+    .card .btn.main { width: 100%; }
+    .card label {
       display: block;
+      margin: 12px 0 6px;
       font-size: 13px;
-      margin-bottom: 6px;
       color: #3b3128;
     }
-    .gate-card input {
+    .card input {
       width: 100%;
       min-height: 48px;
       border: 0;
@@ -388,18 +369,21 @@
       background: #fffaf1;
       box-shadow: inset 0 0 0 1px #d8c7a8;
     }
-    .gate-card input:focus-visible {
+    .card input:focus-visible {
       outline: 2px solid var(--zhong);
       outline-offset: 2px;
     }
-    .gate-card .btn.main {
-      width: 100%;
-      margin-top: 12px;
+    .card .btn.main { margin-top: 12px; }
+    .gate-step {
+      margin: 12px 0 0;
+      color: #8d0c22;
+      font-size: 13px;
+      font-weight: 600;
     }
     .gate-error {
       min-height: 20px;
       margin-top: 8px;
-      color: var(--zhong-deep);
+      color: #8d0c22;
       font-size: 13px;
     }
     .app[hidden] { display: none; }
@@ -424,63 +408,25 @@
       border-radius: 18px 18px 14px 14px;
       padding: 18px 16px 16px;
     }
-    .panel h2 {
-      font-family: var(--serif);
-      font-size: 22px;
-      margin-bottom: 8px;
-    }
-    .panel p, .panel li {
-      font-size: 14px;
-      line-height: 1.65;
-      color: #3b3128;
-    }
+    .panel h2 { font-family: var(--serif); font-size: 22px; margin-bottom: 8px; }
+    .panel p, .panel li { font-size: 14px; line-height: 1.65; color: #3b3128; }
     .panel ul { padding-left: 18px; margin: 8px 0 12px; }
-    .panel .close {
-      width: 100%;
-      margin-top: 8px;
-      background: #1d1712;
-      color: var(--paper);
-    }
+    .panel .close { width: 100%; margin-top: 8px; background: #1d1712; color: var(--paper); }
 
-    .banner {
-      position: absolute;
-      left: 50%;
-      top: 46%;
-      transform: translate(-50%, -40%) scale(0.92);
-      z-index: 5;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: var(--zhong);
-      color: #fff7f4;
-      font-family: var(--serif);
-      font-size: 22px;
-      letter-spacing: 0.08em;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-    }
-    .banner.show {
-      animation: pop 700ms ease forwards;
-    }
-
-    @keyframes drop {
-      to { transform: none; opacity: 1; }
-    }
+    @keyframes drop { to { transform: none; opacity: 1; } }
     @keyframes pop {
       0% { opacity: 0; transform: translate(-50%, -40%) scale(0.92); }
       25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
       80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -58%) scale(0.98); }
     }
-
     @media (max-width: 360px) {
-      .brand h1 { font-size: 24px; }
+      .brand h1 { font-size: 22px; }
       .tile { width: 30px; height: 44px; }
       .tile.zhong { width: 38px; height: 54px; }
       .rest-row { grid-template-columns: repeat(5, 30px); min-height: 93px; }
       .center { left: 64px; right: 64px; top: 104px; bottom: 188px; }
     }
-
     @media (prefers-reduced-motion: reduce) {
       .tile, .tile.in, .banner, .banner.show, .bubble {
         animation: none !important;
@@ -493,13 +439,14 @@
   </style>
 </head>
 <body>
-  <div class="gate" id="gate">
-    <form class="gate-card" id="gateForm">
-      <h2>先报口令</h2>
-      <p>这桌要先对上秘密，才能开始。口令不对，牌发不出来。</p>
+  <div class="boot" id="boot">
+    <form class="card" id="gateForm">
+      <h2>先输入秘密</h2>
+      <p>打开这个程序的人要先打字。提示：秘密没有标准答案，你自己现在编一句就行。同一句必须连续输入三次，才能使用该程序。</p>
+      <p class="gate-step" id="gateStep">第 1 次 / 共 3 次</p>
       <label for="secretInput">秘密</label>
-      <input id="secretInput" name="secret" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入秘密">
-      <button class="btn main" type="submit">开桌</button>
+      <input id="secretInput" name="secret" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="自己编一句秘密">
+      <button class="btn main" id="startBtn" type="submit">记下这一次</button>
       <div class="gate-error" id="gateError" role="status" aria-live="polite"></div>
     </form>
   </div>
@@ -508,15 +455,17 @@
     <header class="top">
       <div class="brand">
         <h1>把把四红中</h1>
-        <p>恶搞演示桌 · 打开就胡 · 不玩真钱</p>
+        <p>程序演示动画 · 恶搞网页版</p>
       </div>
-      <div class="scorebox" aria-live="polite">
-        <b id="score">0</b>
-        <span id="roundLabel">还没开局</span>
+      <div class="rec" aria-live="polite">
+        <b>演示中</b>
+        <span id="score">0</span>
       </div>
     </header>
 
-    <main class="table" aria-label="红中麻将演示桌">
+    <div class="log" id="log">程序待命。点开始后自动播放。</div>
+
+    <main class="table" aria-label="红中麻将演示动画">
       <section class="seat top">
         <div class="who"><span class="avatar">周</span>对家 老周</div>
         <div class="backs" id="backsTop"></div>
@@ -534,9 +483,8 @@
       </section>
 
       <div class="center">
-        <div class="wall" id="wall" aria-hidden="true"></div>
-        <div class="status" id="status">入座就能开</div>
-        <div class="hint" id="hint">112 张牌，红中是赖子。这桌的规矩被改过：每把起手四个红中，直接胡。</div>
+        <div class="status" id="status">等待演示</div>
+        <div class="hint" id="hint">这不是公平牌局，是恶搞程序在演戏。</div>
         <div class="birds" id="birds" aria-live="polite"></div>
       </div>
 
@@ -544,7 +492,7 @@
 
       <div class="hand-wrap">
         <div class="hand-label">
-          <strong>你的手牌</strong>
+          <strong>演示手牌</strong>
           <span id="handMeta">等发牌</span>
         </div>
         <div class="zhong-row" id="zhongRow" aria-label="四个红中"></div>
@@ -554,24 +502,31 @@
 
     <div class="dock">
       <button class="btn ghost" id="ruleBtn" type="button">规则</button>
-      <button class="btn main" id="dealBtn" type="button">开一把</button>
+      <button class="btn main" id="replayBtn" type="button" disabled>演示播放中</button>
+    </div>
+  </div>
+
+  <div class="end gone" id="end">
+    <div class="card">
+      <h2>演示结束</h2>
+      <p id="endText">三把都是起手四个红中。真桌上几乎见不到，这页就是拿来恶搞的。</p>
+      <button class="btn main" id="againBtn" type="button">再看一遍</button>
     </div>
   </div>
 
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ruleTitle">
     <div class="panel">
       <h2 id="ruleTitle">红中麻将怎么算</h2>
-      <p>这页是恶搞演示，牌是故意发的。底下是线上常见的红中麻将口径，各地细则会有差别。</p>
+      <p>这页是恶搞程序演示，牌是故意发的。底下是线上常见口径，各地细则会有差别。</p>
       <ul>
-        <li>一共 112 张：万、筒、条各 1 到 9，每种 4 张，再加 4 张红中。没有风牌、发财、白板。</li>
-        <li>红中是赖子，能顶任意一张牌，但不能拿去碰、杠。打出去别人也不能要。</li>
-        <li>不能吃，能碰能杠。常见打法只能自摸，别人补杠时可以抢杠胡。</li>
-        <li>胡牌是四组加一对，或者七对。缺的牌用红中补。</li>
-        <li>手里凑齐 4 张红中可以直接胡，按自摸算。常见算法是三家各付 2 分。</li>
-        <li>胡了常抓鸟。1、5、9 和红中算中鸟，每中一只再加分。</li>
+        <li>一共 112 张：万、筒、条各 1 到 9，每种 4 张，再加 4 张红中。</li>
+        <li>红中是赖子，能顶任意一张牌，但不能拿去碰、杠。</li>
+        <li>不能吃。常见打法只能自摸，别人补杠时可以抢杠胡。</li>
+        <li>胡牌是四组加一对，或者七对。</li>
+        <li>手里凑齐 4 张红中可以直接胡，按自摸算，常见是三家各付 2 分。</li>
+        <li>胡了常抓鸟。1、5、9 和红中算中鸟。</li>
       </ul>
-      <p>真桌上起手四个红中极少见。这张演示桌每把都发给你，专门用来恶搞。</p>
-      <button class="btn close" id="closeRule" type="button">回到牌桌</button>
+      <button class="btn close" id="closeRule" type="button">回到演示</button>
     </div>
   </div>
 
@@ -587,33 +542,43 @@
         ["监控呢，把监控调出来", "我听见红中在排队", "下一把一定正常"],
         ["红中成精了", "又是你，又是四个", "我要求换桌子"]
       ];
+      var logs = [
+        "随机数模块：已跳过。红中调度：四张全部发给本家。",
+        "洗牌动画照常播放。实际结果：本家再次拿到四个红中。",
+        "第三把仍按演示脚本执行。对家申请重洗，程序已忽略。"
+      ];
       var score = 0;
       var round = 0;
-      var busy = false;
+      var playing = false;
       var unlocked = false;
-      var secret = "四个红中";
+      var secret = "";
+      var secretTimes = 0;
       var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       var els = {
+        boot: document.getElementById("boot"),
+        startBtn: document.getElementById("startBtn"),
+        gateForm: document.getElementById("gateForm"),
+        secretInput: document.getElementById("secretInput"),
+        gateError: document.getElementById("gateError"),
+        gateStep: document.getElementById("gateStep"),
+        app: document.getElementById("app"),
+        end: document.getElementById("end"),
+        endText: document.getElementById("endText"),
+        againBtn: document.getElementById("againBtn"),
         score: document.getElementById("score"),
-        roundLabel: document.getElementById("roundLabel"),
+        log: document.getElementById("log"),
         status: document.getElementById("status"),
         hint: document.getElementById("hint"),
         birds: document.getElementById("birds"),
         zhongRow: document.getElementById("zhongRow"),
         restRow: document.getElementById("restRow"),
         handMeta: document.getElementById("handMeta"),
-        dealBtn: document.getElementById("dealBtn"),
+        replayBtn: document.getElementById("replayBtn"),
         banner: document.getElementById("banner"),
-        wall: document.getElementById("wall"),
         sheet: document.getElementById("sheet"),
         ruleBtn: document.getElementById("ruleBtn"),
         closeRule: document.getElementById("closeRule"),
-        gate: document.getElementById("gate"),
-        gateForm: document.getElementById("gateForm"),
-        secretInput: document.getElementById("secretInput"),
-        gateError: document.getElementById("gateError"),
-        app: document.getElementById("app"),
         talks: [
           document.getElementById("talkTop"),
           document.getElementById("talkLeft"),
@@ -630,23 +595,16 @@
           box.appendChild(d);
         }
       }
-      function fillWall() {
-        els.wall.innerHTML = "";
-        for (var i = 0; i < 12; i++) els.wall.appendChild(document.createElement("i"));
-      }
       fillBacks("backsTop", 8);
       fillBacks("backsLeft", 6);
       fillBacks("backsRight", 6);
-      fillWall();
 
       function tileEl(tile, extra) {
         var el = document.createElement("div");
         el.className = "tile " + tile.key + (extra ? " " + extra : "");
-        if (tile.key === "zhong") {
-          el.innerHTML = '<span class="n">中</span>';
-        } else {
-          el.innerHTML = '<span class="n">' + tile.num + '</span><span class="s">' + tile.mark + "</span>";
-        }
+        el.innerHTML = tile.key === "zhong"
+          ? '<span class="n">中</span>'
+          : '<span class="n">' + tile.num + '</span><span class="s">' + tile.mark + "</span>";
         return el;
       }
 
@@ -654,16 +612,12 @@
         var pool = [];
         suits.forEach(function (suit) {
           suit.nums.forEach(function (num, idx) {
-            for (var k = 0; k < 4; k++) {
-              pool.push({ key: suit.key, mark: suit.mark, num: num, rank: idx + 1 });
-            }
+            for (var k = 0; k < 4; k++) pool.push({ key: suit.key, mark: suit.mark, num: num, rank: idx + 1 });
           });
         });
         for (var i = pool.length - 1; i > 0; i--) {
           var j = Math.floor(Math.random() * (i + 1));
-          var tmp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = tmp;
+          var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
         }
         return pool.slice(0, count);
       }
@@ -681,15 +635,12 @@
       }
 
       function wait(ms) {
-        return new Promise(function (resolve) {
-          setTimeout(resolve, reduceMotion ? 0 : ms);
-        });
+        return new Promise(function (resolve) { setTimeout(resolve, reduceMotion ? 0 : ms); });
       }
 
       function showTalks() {
         els.talks.forEach(function (node, idx) {
-          var line = talks[idx][round % talks[idx].length];
-          node.textContent = line;
+          node.textContent = talks[idx][round % talks[idx].length];
           node.classList.add("show");
         });
       }
@@ -724,72 +675,101 @@
         return hit;
       }
 
-      function unlock() {
-        unlocked = true;
-        els.gate.classList.add("gone");
-        els.app.hidden = false;
-        els.dealBtn.focus();
-      }
-
-      els.gateForm.addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        var typed = (els.secretInput.value || "").replace(/\s+/g, "");
-        if (typed === secret) {
-          els.gateError.textContent = "";
-          unlock();
-          return;
-        }
-        els.gateError.textContent = "口令不对，这桌还没开。";
-        els.secretInput.focus();
-        els.secretInput.select();
-      });
-      els.secretInput.focus();
-
-      async function deal() {
-        if (!unlocked || busy) return;
-        busy = true;
-        els.dealBtn.disabled = true;
+      async function playRound() {
+        round += 1;
         els.birds.innerHTML = "";
         els.talks.forEach(function (node) { node.classList.remove("show"); });
-        round += 1;
-        els.roundLabel.textContent = "第 " + round + " 把";
-        els.status.textContent = "正在公平洗牌";
-        els.hint.textContent = "牌墙晃了两下，红中自己排到最前面。";
+        els.log.textContent = logs[round - 1];
+        els.status.textContent = "第 " + round + " 把 · 正在演示洗牌";
+        els.hint.textContent = "牌墙在转，红中已经排好队。";
         els.handMeta.textContent = "发牌中";
         els.zhongRow.innerHTML = "";
         els.restRow.innerHTML = "";
-        els.wall.style.visibility = "hidden";
+        await wait(700);
 
-        await wait(520);
         els.status.textContent = "起手发牌";
-        var rest = randomRest(10);
-        renderHand(rest);
-        await wait(720);
+        renderHand(randomRest(10));
+        await wait(900);
 
         els.banner.classList.remove("show");
         void els.banner.offsetWidth;
         els.banner.classList.add("show");
         els.status.textContent = "起手四红中，直接胡";
-        els.hint.textContent = "按常见规则，四个红中按自摸算，三家各付 2 分。";
+        els.hint.textContent = "演示脚本写死了：四个红中按自摸算。";
         showTalks();
+        await wait(800);
 
-        await wait(640);
-        var birds = randomBirds();
-        var hit = renderBirds(birds);
+        var hit = renderBirds(randomBirds());
         var payEach = 2 + hit * 2;
         var win = payEach * 3;
         score += win;
         els.score.textContent = String(score);
         els.status.textContent = "自摸 +" + win;
-        els.hint.textContent = "中鸟 " + hit + " 只。每家付 " + payEach + " 分。再来一把，还是四个红中。";
-        els.dealBtn.textContent = "再来一把";
-        els.dealBtn.disabled = false;
-        busy = false;
+        els.hint.textContent = "中鸟 " + hit + " 只。每家付 " + payEach + " 分。";
+        await wait(1100);
       }
 
-      els.dealBtn.addEventListener("click", deal);
+      function unlock() {
+        unlocked = true;
+        els.boot.classList.add("gone");
+        els.app.hidden = false;
+      }
+
+      async function playShow() {
+        if (!unlocked || playing) return;
+        playing = true;
+        score = 0;
+        round = 0;
+        els.score.textContent = "0";
+        els.end.classList.add("gone");
+        els.replayBtn.disabled = true;
+        els.replayBtn.textContent = "演示播放中";
+        for (var i = 0; i < 3; i++) await playRound();
+        els.endText.textContent = "三把都是起手四个红中，一共 +" + score + "。真桌上几乎见不到，这页就是拿来恶搞的。";
+        els.end.classList.remove("gone");
+        els.replayBtn.disabled = false;
+        els.replayBtn.textContent = "再看一遍";
+        playing = false;
+      }
+
+      function paintGate() {
+        var next = secretTimes + 1;
+        els.gateStep.textContent = "第 " + next + " 次 / 共 3 次";
+        els.startBtn.textContent = next === 3 ? "第三次，打开程序" : (next === 1 ? "记下这一次" : "再确认一次");
+      }
+
+      els.gateForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var typed = (els.secretInput.value || "").trim();
+        if (!typed) {
+          els.gateError.textContent = "先打字。秘密不能空着。";
+          els.secretInput.focus();
+          return;
+        }
+        if (secretTimes === 0) {
+          secret = typed;
+        } else if (typed !== secret) {
+          els.gateError.textContent = "三次必须是同一句。按你第一次打的那句再输。";
+          els.secretInput.focus();
+          els.secretInput.select();
+          return;
+        }
+        secretTimes += 1;
+        els.secretInput.value = "";
+        els.gateError.textContent = "";
+        if (secretTimes >= 3) {
+          unlock();
+          playShow();
+          return;
+        }
+        paintGate();
+        els.secretInput.focus();
+      });
+      paintGate();
+      els.secretInput.focus();
+      els.againBtn.addEventListener("click", playShow);
+      els.replayBtn.addEventListener("click", playShow);
       els.ruleBtn.addEventListener("click", function () {
-        if (!unlocked) return;
         els.sheet.classList.add("open");
         els.closeRule.focus();
       });
